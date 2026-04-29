@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Diárias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PWA config -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md">
+    <h1 class="text-xl font-bold mb-4 text-center">Calculadora de Diárias</h1>
+
+    <label class="block mb-2">Data de Entrada</label>
+    <input type="date" id="entrada" class="w-full p-2 border rounded mb-4">
+
+    <label class="block mb-2">Data de Saída</label>
+    <input type="date" id="saida" class="w-full p-2 border rounded mb-4">
+
+    <button onclick="calcular()" class="w-full bg-blue-500 text-white p-3 rounded-xl text-lg hover:bg-blue-600">
+      Calcular
+    </button>
+
+    <div id="resultado" class="mt-4 text-center text-xl font-semibold"></div>
+  </div>
+
+  <script>
+    function calcular() {
+      const entrada = new Date(document.getElementById('entrada').value);
+      const saida = new Date(document.getElementById('saida').value);
+
+      if (!entrada || !saida || saida <= entrada) {
+        document.getElementById('resultado').innerText = 'Datas inválidas';
+        return;
+      }
+
+      const diffTime = saida - entrada;
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+      document.getElementById('resultado').innerText = `Total de diárias: ${diffDays}`;
+    }
+
+    // Service Worker (offline)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+
+</body>
+</html>
+
+<!-- manifest.json -->
+{
+  "name": "Calculadora de Diárias",
+  "short_name": "Diárias",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
+
+<!-- sw.js -->
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open('diarias-app').then(cache => {
+      return cache.addAll(['./']);
+    })
+  );
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(response => response || fetch(e.request))
+  );
+});
